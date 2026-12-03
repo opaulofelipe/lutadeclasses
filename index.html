@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171a1c">
+  <title>Luta de Classes — Tabuleiro</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main id="lobby" class="lobby" aria-labelledby="lobby-title">
+    <div class="lobby-story">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>LUTA DE CLASSES</span></div>
+      <div class="lobby-copy"><p class="eyebrow">O TABULEIRO POLÍTICO</p><h1 id="lobby-title">Uma sociedade.<br><em>Interesses em disputa.</em></h1><p>Seis indicadores, decisões irreversíveis por dois ciclos de turnos e uma instabilidade que ameaça a todos.</p></div>
+      <div class="lobby-art" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></div>
+      <div class="lobby-foot">2–6 jogadores <span>•</span> Partida local <span>•</span> Objetivos externos</div>
+    </div>
+    <section class="lobby-form-panel">
+      <div class="lobby-form"><p class="eyebrow">PREPARAÇÃO</p><h2>Nova partida</h2><p class="muted">Cadastre os jogadores na ordem em que irão jogar.</p>
+        <form id="player-form"><div id="player-fields"></div><button type="button" id="add-player" class="button secondary add-button">＋ Adicionar jogador <span id="player-count"></span></button><p id="lobby-error" class="error" role="alert"></p><button class="button primary start-button" type="submit">Iniciar partida <span aria-hidden="true">→</span></button></form>
+      </div>
+      <span class="version">EDIÇÃO DIGITAL · V1.0</span>
+    </section>
+  </main>
+  <main id="game" class="game" hidden>
+    <section class="board" aria-label="Tabuleiro">
+      <header class="board-header"><div><div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>LUTA DE CLASSES</span></div><p class="eyebrow board-subtitle">O ESTADO DA SOCIEDADE</p></div><div class="header-meta"><span class="live-dot"></span><span id="board-round">Rodada 01</span><button type="button" class="button quiet" id="rules-button">Regras</button><button type="button" class="button quiet" id="reset-button">Nova partida</button></div></header>
+      <div class="board-intro"><div><h1>Equilíbrio de poder</h1><p>Seis indicadores. Uma sociedade compartilhada.</p></div><div class="board-key"><span><i class="key-dot"></i> Estado atual</span><span><i class="key-lock">▣</i> Blindado</span></div></div>
+      <section class="indicator-grid" id="indicators" aria-label="Seis indicadores"></section>
+      <section class="stability" id="stability" aria-label="Instabilidade nacional"><div class="stability-copy"><p class="eyebrow">RISCO COLETIVO</p><h2>Instabilidade nacional</h2><p id="stability-description">Cada tentativa fracassada aproxima a sociedade de uma crise.</p></div><div class="stability-meter"><div class="meter-heading"><span id="stability-status">Estabilidade</span><strong id="stability-value">0<span>/10</span></strong></div><div id="stability-segments" class="stability-segments" role="meter" aria-label="Instabilidade" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div><div class="meter-caption"><span>0 · Estável</span><span>10 · Emergência</span></div></div></section>
+      <footer class="board-footer"><span id="event-line" role="status" aria-live="polite">Partida iniciada. Todos os indicadores no centro.</span><span class="footer-tag">TABULEIRO COMPARTILHADO</span></footer>
+    </section>
+    <aside class="sidebar" aria-label="Controle do turno">
+      <div class="sidebar-head"><p class="eyebrow">TURNO ATUAL</p><span id="turn-number" class="turn-number">01</span></div>
+      <section class="current-player"><span class="player-avatar" id="current-avatar">1</span><div class="player-name-wrap"><p id="player-label" class="muted">JOGADOR 01</p><h2 id="current-name">Jogador 1</h2></div></section>
+      <div class="queue" id="queue" aria-label="Ordem dos jogadores"></div>
+      <div class="side-divider"></div>
+      <section class="turn-control" id="turn-control"><div class="phase-label"><span class="step-number" id="step-number">01</span><span id="phase-name">SELEÇÃO</span></div><h3 id="phase-title">Escolha seu indicador</h3><p id="phase-description" class="phase-description">Lance os dados para descobrir quais indicadores você pode alterar.</p><div id="dice-area" class="dice-area" aria-label="Dados"></div><p id="dice-result" class="dice-result" aria-live="polite"></p><div id="turn-actions" class="turn-actions"></div><p id="turn-message" class="turn-message" role="status" aria-live="polite"></p></section>
+      <div class="sidebar-bottom"><div class="side-divider"></div><p class="eyebrow">BLINDAGEM</p><p id="lock-rule">Uma alteração protege o indicador por 4 turnos.</p><span class="sidebar-note">Os objetivos são administrados fora deste tabuleiro.</span></div>
+    </aside>
+  </main>
+  <dialog id="rules-dialog" class="modal"><div class="modal-inner"><div class="modal-head"><h2>Como jogar</h2><button type="button" class="button quiet close-dialog" data-close="rules-dialog" aria-label="Fechar">×</button></div><ol><li>Lance dois dados de indicadores e escolha uma face disponível ou passe a vez.</li><li>Lance dois dados numéricos. Soma acima de 6: mova o indicador escolhido um nível à esquerda ou à direita. Soma até 6: instabilidade +1.</li><li>Uma alteração blinda o indicador pelos próximos 2 × número de jogadores turnos. Se os dois resultados estiverem blindados, só é possível passar.</li><li>Retornar ao nível 3 reduz a instabilidade em 1, até o mínimo de 0.</li><li>Ao atingir 10, começa uma emergência: há uma rodada completa (um turno por jogador) para retornar um indicador ao centro. Os dados e as blindagens continuam valendo. Se ninguém conseguir, todos perdem.</li><li>Os objetivos e a vitória individual são verificados externamente.</li></ol><button class="button primary" data-close="rules-dialog">Entendi</button></div></dialog>
+  <dialog id="reset-dialog" class="modal"><div class="modal-inner"><h2>Iniciar outra partida?</h2><p>O progresso atual será apagado e você voltará ao lobby.</p><div class="modal-actions"><button class="button secondary" data-close="reset-dialog">Cancelar</button><button class="button primary" id="confirm-reset">Nova partida</button></div></div></dialog>
+  <dialog id="loss-dialog" class="modal loss-modal"><div class="modal-inner"><p class="eyebrow">DERROTA COLETIVA</p><h2>Golpe de Estado</h2><p>A instabilidade chegou ao limite e nenhum indicador retornou ao centro durante a rodada de emergência. Todos perderam.</p><button class="button primary" id="loss-reset">Voltar ao lobby</button><button class="button secondary" data-close="loss-dialog">Ver tabuleiro</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
