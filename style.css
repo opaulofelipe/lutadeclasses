@@ -52,3 +52,96 @@
 @keyframes diceTumbleReverse{0%{transform:translateY(0) rotate(0)}12%{transform:translateY(-11px) rotate(13deg)}26%{transform:translateY(4px) rotate(-11deg)}41%{transform:translateY(-9px) rotate(8deg)}58%{transform:translateY(2px) rotate(-5deg)}76%{transform:translateY(-4px) rotate(3deg)}100%{transform:translateY(0) rotate(0)}}
 @keyframes diceReveal{0%{transform:scale(.95)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.dice-area.is-rolling .die,.dice-area .die.roll-landed{animation:none!important;will-change:auto}}
+
+/* V1.3 — tabuleiro 3 × 2, compacto e sem hifenização. */
+.state-name,.state-name.transition,.track-labels span,.indicator h2,.die-label{
+  word-break:normal;overflow-wrap:normal;hyphens:none;
+}
+.indicator .category-label{display:none}
+.indicator .indicator-top{position:absolute;right:16px;top:14px}
+.indicator .indicator-number{display:none}
+.indicator h2{margin:0;min-height:0;padding-right:44px;line-height:1.18}
+.indicator .indicator-icon{width:34px;height:34px}
+.indicator .indicator-icon svg{width:20px;height:20px}
+.indicator-state{flex:1;min-height:58px;padding:7px 0;justify-content:center}
+.state-name{font-size:clamp(22px,1.6vw,30px);line-height:1.12;letter-spacing:-.04em}
+.state-name.transition{font-size:clamp(19px,1.3vw,25px);line-height:1.15}
+.state-context{margin-top:5px;font-size:12px}
+.track{max-width:none;width:100%;margin:0 0 7px;gap:6px}
+.level{height:36px;aspect-ratio:auto;font-size:14px}
+.track-labels{gap:5px;font-size:11px;min-height:18px;line-height:1.35}
+.track-labels span:first-child{text-align:left}
+.track-labels span:nth-child(2){text-align:center}
+.track-labels span:last-child{text-align:right}
+.move-controls{min-height:34px;margin:7px 0}
+.move-controls .button{min-height:34px;font-size:12px}
+.indicator-bottom{min-height:32px;padding-top:8px;gap:6px}
+.board-intro{margin:0}
+.board-footer{margin:0;min-height:20px}
+@media(min-width:1100px){
+  .game{grid-template-columns:minmax(0,4fr) minmax(0,1fr);min-height:100dvh;height:auto}
+  .board{
+    --card-height:clamp(258px,calc((100dvh - 290px)/2),370px);
+    display:flex;flex-direction:column;min-height:100dvh;
+    padding:20px clamp(20px,1.7vw,34px);gap:14px;
+  }
+  .board-header{padding-bottom:12px;align-items:center}
+  .board-intro,.indicator-grid,.stability,.board-footer{
+    width:min(100%,calc(3 * var(--card-height) + 64px));max-width:none;align-self:center;
+  }
+  .board-intro{align-items:flex-end;margin:0}
+  .board-intro h1{font-size:clamp(26px,2vw,36px);line-height:1.1}
+  .board-intro p{font-size:12px;margin-top:4px}
+  .board-key{display:flex;font-size:11px;gap:12px}
+  .indicator-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(2,var(--card-height));
+    grid-auto-rows:auto;gap:12px;flex:none;min-height:0;
+  }
+  .indicator{padding:16px;min-height:0;overflow:visible}
+  .indicator h2{font-size:clamp(17px,1.25vw,23px)}
+  .track-labels span{white-space:nowrap}
+  .stability{padding:12px 16px;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .stability h2{font-size:clamp(18px,1.4vw,25px);margin:4px 0}
+  .stability-copy>p:last-child{font-size:11px}
+  .meter-heading{margin-bottom:5px}
+  .meter-heading strong{font-size:27px}
+  .stability-segments i{height:18px}
+  .meter-caption{margin-top:5px}
+  .sidebar{gap:16px;padding:clamp(14px,1.4vw,27px);min-height:100dvh}
+  .sidebar .turn-control{gap:10px}
+  .dice-area{max-width:280px;width:100%;align-self:center}
+}
+@media(min-width:1100px) and (max-height:950px){
+  .board{padding-top:14px;padding-bottom:14px;gap:10px;--card-height:clamp(258px,calc((100dvh - 250px)/2),350px)}
+  .indicator{padding:12px 14px}
+  .indicator .indicator-top{right:12px;top:11px}
+  .indicator h2{font-size:19px}
+  .indicator-state{min-height:54px}
+  .state-name{font-size:24px}
+  .state-name.transition{font-size:20px}
+  .level{height:32px}
+  .move-controls{min-height:30px;margin:5px 0}
+  .move-controls .button{min-height:30px;padding:5px 3px}
+  .indicator-bottom{min-height:28px;padding-top:6px}
+}
+@media(min-width:1100px) and (max-width:1250px){
+  .track-labels{font-size:10px}
+  .track-labels span{white-space:normal}
+  .board-key{display:none}
+}
+@media(max-width:1099px){
+  .game{height:auto;display:flex;flex-direction:column}
+  .board{padding:18px;gap:14px;min-height:0}
+  .indicator-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;min-height:0;flex:none}
+  .indicator{min-height:265px;padding:14px;overflow:visible}
+  .track-labels span{white-space:normal}
+  .sidebar{position:static;min-height:0;border-top:1px solid var(--line);border-left:0}
+  .board-key{display:none}
+}
+@media(max-width:520px){
+  .indicator-grid{grid-template-columns:1fr}
+  .indicator{min-height:245px}
+  .state-name{font-size:25px}
+  .track-labels{font-size:12px}
+}
