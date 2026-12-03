@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#171a1c">
   <title>Luta de Classes — Tabuleiro</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1.3">
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -20,12 +20,12 @@
       <div class="lobby-form"><p class="eyebrow">PREPARAÇÃO</p><h2>Nova partida</h2><p class="muted">Cadastre os jogadores na ordem em que irão jogar.</p>
         <form id="player-form"><div id="player-fields"></div><button type="button" id="add-player" class="button secondary add-button">＋ Adicionar jogador <span id="player-count"></span></button><p id="lobby-error" class="error" role="alert"></p><button class="button primary start-button" type="submit">Iniciar partida <span aria-hidden="true">→</span></button></form>
       </div>
-      <span class="version">EDIÇÃO DIGITAL · V1.2</span>
+      <span class="version">EDIÇÃO DIGITAL · V1.3</span>
     </section>
   </main>
   <main id="game" class="game" hidden>
     <section class="board" aria-label="Tabuleiro">
-      <header class="board-header"><div><div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>LUTA DE CLASSES</span></div><p class="eyebrow board-subtitle">O ESTADO DA SOCIEDADE</p></div><div class="header-meta"><span class="live-dot"></span><span id="board-round">Rodada 01</span><button type="button" class="button quiet" id="rules-button">Regras</button><button type="button" class="button quiet" id="reset-button">Nova partida</button></div></header>
+      <header class="board-header"><div><div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span>LUTA DE CLASSES</span></div></div><div class="header-meta"><span class="live-dot"></span><span id="board-round">Rodada 01</span><button type="button" class="button quiet" id="rules-button">Regras</button><button type="button" class="button quiet" id="reset-button">Nova partida</button></div></header>
       <div class="board-intro"><div><h1>Equilíbrio de poder</h1><p>Seis indicadores. Uma sociedade compartilhada.</p></div><div class="board-key"><span><i class="key-dot"></i> Estado atual</span><span><i class="key-lock">▣</i> Blindado</span></div></div>
       <section class="indicator-grid" id="indicators" aria-label="Seis indicadores"></section>
       <section class="stability" id="stability" aria-label="Instabilidade nacional"><div class="stability-copy"><p class="eyebrow">RISCO COLETIVO</p><h2>Instabilidade nacional</h2><p id="stability-description">Cada tentativa fracassada aproxima a sociedade de uma crise.</p></div><div class="stability-meter"><div class="meter-heading"><span id="stability-status">Estabilidade</span><strong id="stability-value">0<span>/10</span></strong></div><div id="stability-segments" class="stability-segments" role="meter" aria-label="Instabilidade" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div><div class="meter-caption"><span>0 · Estável</span><span>10 · Emergência</span></div></div></section>
