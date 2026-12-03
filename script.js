@@ -37,9 +37,9 @@ function eventLine(msg){state.event=msg;}
 function button(text,cls,fn){const b=document.createElement('button');b.type='button';b.className=`button ${cls}`;b.textContent=text;b.addEventListener('click',fn);return b;}
 function update(){save();render();}
 function newGame(players){state={players:[...players],levels:Array(6).fill(3),locks:Array(6).fill(0),turn:1,instability:0,emergency:null,phase:'roll',selection:[],test:[],chosen:null,message:'',event:'Partida iniciada. Todos os indicadores no centro.'};$('lobby').hidden=true;$('game').hidden=false;update();window.scrollTo(0,0);}
-function startSelection(){if(state.phase!=='roll')return;state.selection=rollPair();state.phase='select';setMessage(allBlocked()?'Os dois dados indicaram categorias blindadas. Passe a vez.':'Clique em um dos dados para escolher o indicador.');update();}
+function startSelection(pair){if(state.phase!=='roll')return;state.selection=pair;state.phase='select';setMessage(allBlocked()?'Os dois dados indicaram categorias blindadas. Passe a vez.':'Clique em um dos dados para escolher o indicador.');update();}
 function chooseIndicator(i){if(state.phase!=='select'||!state.selection.includes(i+1))return;if(remaining(i)>0){setMessage(`${PARAMS[i].name} está blindado por mais ${remaining(i)} turno(s). ${allBlocked()?'Passe a vez.':'Escolha o outro dado ou passe a vez.'}`);notify(state.message);update();return;}state.chosen=i;state.phase='test';setMessage('O indicador está selecionado. Lance novamente os dados para tentar alterá-lo.');update();}
-function attempt(){if(state.phase!=='test'||state.chosen===null)return;state.test=rollPair();const sum=state.test[0]+state.test[1];if(sum>6){state.phase='move';setMessage('Sucesso! Escolha um nível adjacente no tabuleiro.');}else{const prev=state.instability;state.instability=Math.min(10,prev+1);if(prev<10&&state.instability===10){state.emergency={started:state.turn,deadline:state.turn+state.players.length};eventLine(`${currentName()} provocou o estado de emergência. Uma rodada para evitar o golpe.`);setMessage('Instabilidade em 10. A emergência começa no próximo turno.');}else{eventLine(`${currentName()} falhou na tentativa de alterar ${PARAMS[state.chosen].name.toLowerCase()}.`);setMessage(prev===10?'Tentativa fracassada. A emergência continua.':'Tentativa fracassada. Instabilidade +1.');}state.phase='end';}update();}
+function attempt(pair){if(state.phase!=='test'||state.chosen===null)return;state.test=pair;const sum=state.test[0]+state.test[1];if(sum>6){state.phase='move';setMessage('Sucesso! Escolha um nível adjacente no tabuleiro.');}else{const prev=state.instability;state.instability=Math.min(10,prev+1);if(prev<10&&state.instability===10){state.emergency={started:state.turn,deadline:state.turn+state.players.length};eventLine(`${currentName()} provocou o estado de emergência. Uma rodada para evitar o golpe.`);setMessage('Instabilidade em 10. A emergência começa no próximo turno.');}else{eventLine(`${currentName()} falhou na tentativa de alterar ${PARAMS[state.chosen].name.toLowerCase()}.`);setMessage(prev===10?'Tentativa fracassada. A emergência continua.':'Tentativa fracassada. Instabilidade +1.');}state.phase='end';}update();}
 function moveIndicator(i,target){if(state.phase!=='move'||i!==state.chosen||remaining(i)>0||target<1||target>5||Math.abs(target-state.levels[i])!==1)return;state.levels[i]=target;state.locks[i]=state.turn+state.players.length*2+1;let text=`${currentName()} alterou ${PARAMS[i].name.toLowerCase()} para o nível ${target}.`;if(target===3){if(state.instability>0){state.instability--;text+=' Instabilidade −1.';}if(state.emergency){state.emergency=null;text+=' Emergência resolvida.';}}eventLine(text);state.phase='end';setMessage(`${PARAMS[i].name}: nível ${target}. Blindagem pelos próximos ${state.players.length*2} turnos.${target===3?' Retorno ao centro.':''}`);update();}
 function endTurn(){if(state.phase!=='end'&&state.phase!=='select'&&state.phase!=='test'&&state.phase!=='roll')return;const passed=state.phase!=='end';if(passed)eventLine(`${currentName()} passou a vez.`);if(state.emergency&&state.turn>=state.emergency.deadline){state.phase='lost';setMessage('O prazo acabou. Nenhum indicador retornou ao centro.');eventLine('Golpe de Estado. Derrota coletiva.');update();if(!$('loss-dialog').open)$('loss-dialog').showModal();return;}state.turn++;state.phase='roll';state.selection=[];state.test=[];state.chosen=null;setMessage('');update();}
 function stateLabel(i){const p=PARAMS[i],n=state.levels[i];return n===1?p.labels[0]:n===3?p.labels[1]:n===5?p.labels[2]:`Rumo a ${p.labels[n===2?0:2].toLocaleLowerCase('pt-BR')}`;}
@@ -60,5 +60,68 @@ function renderLobby(){const root=$('player-fields');root.replaceChildren();draf
 $('add-player').addEventListener('click',()=>{readDraft();if(draft.length<6){draft.push('');renderLobby();$(`player-${draft.length-1}`).focus();}});
 $('player-form').addEventListener('submit',e=>{e.preventDefault();readDraft();const names=draft.map(n=>n.trim());if(names.some(n=>!n)){$('lobby-error').textContent='Preencha todos os nomes.';return;}if(new Set(names.map(n=>n.toLocaleLowerCase('pt-BR'))).size!==names.length){$('lobby-error').textContent='Use nomes diferentes para distinguir os jogadores.';return;}$('lobby-error').textContent='';newGame(names);});
 function reset(){if(state)draft=[...state.players];state=null;save();for(const d of document.querySelectorAll('dialog[open]'))d.close();$('game').hidden=true;$('lobby').hidden=false;$('toast').hidden=true;renderLobby();window.scrollTo(0,0);}
+
+// V1.1 — dice suspense; cosmetic faces never influence the actual result.
+let activeRoll = null;
+const commitSelection = startSelection;
+const commitAttempt = attempt;
+function animatedRoll(numeric, commit){
+  const phase = numeric ? 'test' : 'roll';
+  if(activeRoll || !state || state.phase !== phase) return;
+  const game = state, turn = state.turn, finalPair = rollPair();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = $('dice-area');
+  const actionButtons = Array.from($('turn-actions').querySelectorAll('button'));
+  const token = {game, turn, timer:null};
+  activeRoll = token;
+  root.classList.add('is-rolling');
+  root.setAttribute('aria-busy','true');
+  actionButtons.forEach(b=>{b.disabled=true;});
+  $('dice-result').className='dice-result';
+  $('dice-result').textContent='Dados em movimento…';
+  $('turn-message').textContent='Aguarde o resultado dos dois dados.';
+  const faces = [0,1].map(i=>{
+    const b=document.createElement('button');
+    b.type='button'; b.disabled=true; b.className='die static'+(numeric?' numeric':'');
+    b.setAttribute('aria-label',`Dado ${i+1} em lançamento`);
+    return b;
+  });
+  root.replaceChildren(...faces);
+  const paint=(i,n)=>{
+    faces[i].innerHTML=numeric?numericFace(n):`<span class="die-index">${n}</span>${icon(n-1)}<span class="die-label">${PARAMS[n-1].name}</span>`;
+  };
+  const finish=()=>{
+    if(activeRoll!==token)return;
+    activeRoll=null;
+    root.classList.remove('is-rolling');root.removeAttribute('aria-busy');
+    if(state!==game||state.turn!==turn||state.phase!==phase)return;
+    commit(finalPair);
+    if(!reduced)root.querySelectorAll('.die').forEach(b=>b.classList.add('roll-landed'));
+  };
+  if(reduced){finish();return;}
+  const ticks=[0,80,170,270,390,530,690,880,1090,1320,1560,1750,2040,2350];
+  const start=performance.now();
+  let i=0;
+  function frame(){
+    if(activeRoll!==token)return;
+    if(state!==game||state.turn!==turn||state.phase!==phase){activeRoll=null;root.classList.remove('is-rolling');root.removeAttribute('aria-busy');return;}
+    const elapsed=performance.now()-start;
+    if(elapsed>=2350){finish();return;}
+    paint(0,elapsed>=1740?finalPair[0]:1+((i*5+turn)%6));
+    paint(1,1+((i*5+turn+2)%6));
+    i++;
+    token.timer=setTimeout(frame,Math.max(0,(ticks[i]??2350)-(performance.now()-start)));
+  }
+  frame();
+}
+startSelection = ()=>animatedRoll(false,commitSelection);
+attempt = ()=>animatedRoll(true,commitAttempt);
+const resetOriginal = reset;
+reset = function(){
+  if(activeRoll){clearTimeout(activeRoll.timer);activeRoll=null;}
+  $('dice-area').classList.remove('is-rolling');$('dice-area').removeAttribute('aria-busy');
+  resetOriginal();
+};
+
 $('rules-button').addEventListener('click',()=>$('rules-dialog').showModal());$('reset-button').addEventListener('click',()=>$('reset-dialog').showModal());$('confirm-reset').addEventListener('click',reset);$('loss-reset').addEventListener('click',reset);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 renderLobby();if(restore()){$('lobby').hidden=true;$('game').hidden=false;render();}
